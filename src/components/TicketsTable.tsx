@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Ticket, Engineer } from '../types';
 import * as XLSX from 'xlsx';
-import { calculateDaysBetweenVisitAndClose } from '../utils/dateUtils';
+import { calculateDaysBetweenVisitAndClose, isTicketDelayClose, isTicketDelayHold, isTicketDelayed } from '../utils/dateUtils';
 import { normalizeModelString } from '../utils/modelNormalization';
 import { INITIAL_ENGINEERS } from '../utils/initialData';
 import { 
@@ -24,7 +24,9 @@ import {
   FileText,
   Copy,
   LayoutGrid,
-  Table as TableIcon
+  Table as TableIcon,
+  AlertTriangle,
+  Clock
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -336,6 +338,31 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
     return { total, open, hold, closed };
   }, [periodFilteredTickets]);
 
+  // All Delayed tickets (Delay Close > 1 day & Delay Hold > 1 day)
+  const delayedTickets = useMemo(() => {
+    return tickets.filter(t => isTicketDelayed(t.first_visit_date, t.close_date, t.date, t.status));
+  }, [tickets]);
+
+  // Delay Close tickets (closed calls that took > 1 day to close)
+  const delayCloseTickets = useMemo(() => {
+    return tickets.filter(t => isTicketDelayClose(t.first_visit_date, t.close_date, t.date, t.status));
+  }, [tickets]);
+
+  // Delay Hold tickets (hold calls that took > 1 day)
+  const delayHoldTickets = useMemo(() => {
+    return tickets.filter(t => isTicketDelayHold(t.first_visit_date, t.close_date, t.date, t.status));
+  }, [tickets]);
+
+  // Average resolution/delay days for delayed closures and hold calls
+  const avgDelayCloseDays = useMemo(() => {
+    if (delayedTickets.length === 0) return '0.0';
+    const totalDays = delayedTickets.reduce((acc, t) => {
+      const res = calculateDaysBetweenVisitAndClose(t.first_visit_date, t.close_date, t.date, t.status);
+      return acc + (res.days || 0);
+    }, 0);
+    return (totalDays / delayedTickets.length).toFixed(1);
+  }, [delayedTickets]);
+
   // Handle Sort Change
   const handleSort = (field: keyof Ticket | 'resolution_days') => {
     if (sortField === field) {
@@ -400,6 +427,8 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
       const sf = statusFilter.toLowerCase();
       if (sf === 'open_hold' || sf === 'open+hold' || sf === 'open & hold') {
         result = result.filter(t => t.status && (t.status.trim().toLowerCase() === 'open' || t.status.trim().toLowerCase() === 'hold'));
+      } else if (sf === 'delay_close' || sf === 'delayclose' || sf === 'delay' || sf === 'delay close' || sf === 'delay_hold' || sf === 'delayed' || sf === 'delay close & delay hold') {
+        result = result.filter(t => isTicketDelayed(t.first_visit_date, t.close_date, t.date, t.status));
       } else {
         result = result.filter(t => t.status && t.status.trim().toLowerCase() === sf);
       }
@@ -924,6 +953,217 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
               window.print();
               setTimeout(function() { window.close(); }, 500);
             }
+          </script>
+        </body>
+      </html>
+    `);
+    printWindow.document.close();
+  };
+
+  // Dedicated Print Report for Delay Close Tickets (> 1 Day)
+  const handlePrintDelayCloseReport = () => {
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      showToast('Popup blocked. Please allow popups to print/export PDF.', 'error');
+      return;
+    }
+
+    const ticketsToPrint = (statusFilter.toLowerCase() === 'delay_close' || statusFilter.toLowerCase() === 'delay' || statusFilter.toLowerCase() === 'delayclose' || statusFilter.toLowerCase() === 'delay_hold')
+      ? filteredAndSortedTickets
+      : delayedTickets;
+
+    if (ticketsToPrint.length === 0) {
+      showToast('No delay close or delay hold tickets to print!', 'info');
+      return;
+    }
+
+    const holdDateCount = ticketsToPrint.filter(t => t.hold_date && t.hold_date.trim() !== '' && t.hold_date.trim().toLowerCase() !== 'n/a' && t.hold_date.trim() !== '-').length;
+    const printCloseCount = ticketsToPrint.filter(t => isTicketDelayClose(t.first_visit_date, t.close_date, t.date, t.status)).length;
+    const printHoldCount = ticketsToPrint.filter(t => isTicketDelayHold(t.first_visit_date, t.close_date, t.date, t.status)).length;
+
+    const tableRows = ticketsToPrint.map((t, idx) => {
+      const res = calculateDaysBetweenVisitAndClose(t.first_visit_date, t.close_date, t.date, t.status);
+      const hasHoldDate = Boolean(t.hold_date && t.hold_date.trim() !== '' && t.hold_date.trim().toLowerCase() !== 'n/a' && t.hold_date.trim() !== '-');
+      const isHold = t.status?.trim().toLowerCase() === 'hold';
+      return `
+        <tr>
+          <td style="text-align: center; font-weight: 600;">${idx + 1}</td>
+          <td style="font-family: monospace; font-weight: 700; color: #1e40af;">${t.ticket_id || '-'}</td>
+          <td style="text-align: center;">
+            <span style="display: inline-block; padding: 2px 5px; border-radius: 4px; font-size: 9px; font-weight: 800; ${isHold ? 'background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe;' : 'background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;'}">
+              ${t.status || 'Open'}
+            </span>
+          </td>
+          <td>${t.date || '-'}</td>
+          <td>${t.first_visit_date || '-'}</td>
+          <td style="text-align: center; ${hasHoldDate ? 'font-weight: 700; color: #7e22ce; background-color: #faf5ff;' : 'color: #9ca3af;'}">
+            ${hasHoldDate ? t.hold_date : '-'}
+          </td>
+          <td style="font-weight: 600;">${t.close_date || '-'}</td>
+          <td style="text-align: center; font-weight: 800; ${isHold ? 'color: #7e22ce; background-color: #faf5ff;' : 'color: #b45309; background-color: #fffbeb;'}">
+            ${res.text}
+          </td>
+          <td><strong>${t.username || '-'}</strong> (${t.contact || '-'})</td>
+          <td>${t.location || '-'}</td>
+          <td>${t.product || ''} ${t.model ? `(${t.model})` : ''}</td>
+          <td style="font-weight: 600; color: #374151;">${formatEngineerShortName(t.engineer) || 'Unassigned'}</td>
+          <td style="max-width: 160px; word-break: break-word;">${t.problem || '-'}</td>
+          <td style="max-width: 160px; word-break: break-word;">${t.action_taken || t.engineer_remark || '-'}</td>
+        </tr>
+      `;
+    }).join('');
+
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Delay Close &amp; Delay Hold Tickets Report (&gt;1 Day)</title>
+          <style>
+            @page {
+              size: landscape;
+              margin: 8mm;
+            }
+            body {
+              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+              font-size: 11px;
+              color: #1e293b;
+              margin: 0;
+              padding: 10px;
+            }
+            .header-bar {
+              display: flex;
+              justify-content: space-between;
+              align-items: flex-start;
+              border-bottom: 2px solid #d97706;
+              padding-bottom: 10px;
+              margin-bottom: 12px;
+            }
+            .title {
+              font-size: 18px;
+              font-weight: 800;
+              color: #78350f;
+              margin: 0;
+            }
+            .subtitle {
+              font-size: 11px;
+              color: #6b7280;
+              margin-top: 4px;
+            }
+            .metrics {
+              display: flex;
+              gap: 12px;
+              background-color: #fef3c7;
+              border: 1px solid #fcd34d;
+              border-radius: 8px;
+              padding: 8px 14px;
+              margin-bottom: 12px;
+              flex-wrap: wrap;
+            }
+            .metric-box {
+              font-size: 11px;
+              color: #92400e;
+            }
+            .metric-box strong {
+              font-size: 14px;
+              font-weight: 800;
+              display: block;
+              color: #78350f;
+            }
+            table {
+              width: 100%;
+              border-collapse: collapse;
+              font-size: 10px;
+            }
+            th {
+              background-color: #78350f;
+              color: #ffffff;
+              text-align: left;
+              padding: 6px 6px;
+              border: 1px solid #92400e;
+              font-weight: 700;
+              font-size: 10px;
+            }
+            td {
+              padding: 5px 6px;
+              border: 1px solid #e5e7eb;
+              vertical-align: top;
+            }
+            tr:nth-child(even) td {
+              background-color: #fafaf9;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="header-bar">
+            <div>
+              <h1 class="title">⏳ DELAY CLOSE &amp; DELAY HOLD CALLS REPORT (&gt; 1 DAY)</h1>
+              <div class="subtitle">Official list of service calls taking more than 1 day: completed closures (&gt; 1 day) and ongoing hold calls (&gt; 1 day)</div>
+            </div>
+            <div style="text-align: right; font-size: 10px; color: #4b5563;">
+              <div>Generated: <strong>${new Date().toLocaleString()}</strong></div>
+              <div>Total Delayed Calls: <strong>${ticketsToPrint.length}</strong></div>
+            </div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric-box">
+              <span>Total Delayed Calls:</span>
+              <strong>${ticketsToPrint.length} Calls</strong>
+            </div>
+            <div class="metric-box">
+              <span>Delay Close (Closed):</span>
+              <strong style="color: #047857;">${printCloseCount} Calls</strong>
+            </div>
+            <div class="metric-box">
+              <span>Delay Hold (On Hold):</span>
+              <strong style="color: #7e22ce;">${printHoldCount} Calls</strong>
+            </div>
+            <div class="metric-box">
+              <span>Average Duration:</span>
+              <strong>${avgDelayCloseDays} Days</strong>
+            </div>
+            <div class="metric-box">
+              <span>Calls with Hold Date:</span>
+              <strong>${holdDateCount} Calls</strong>
+            </div>
+            <div class="metric-box">
+              <span>Criterion:</span>
+              <strong>Duration &gt; 1 Day (&ge; 2 Days)</strong>
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 25px; text-align: center;">#</th>
+                <th style="width: 75px;">Ticket ID</th>
+                <th style="width: 55px; text-align: center;">Status</th>
+                <th style="width: 65px;">Log Date</th>
+                <th style="width: 65px;">Visit Date</th>
+                <th style="width: 65px; text-align: center;">Hold Date</th>
+                <th style="width: 65px;">Close Date</th>
+                <th style="width: 75px; text-align: center;">Duration</th>
+                <th style="width: 105px;">User / Contact</th>
+                <th style="width: 90px;">Location</th>
+                <th style="width: 90px;">Product / Model</th>
+                <th style="width: 75px;">Engineer</th>
+                <th>Problem</th>
+                <th>Action Taken / Remark</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tableRows}
+            </tbody>
+          </table>
+
+          <div style="margin-top: 15px; text-align: right; font-size: 9px; color: #9ca3af;">
+            ESIC Helpdesk System — IT Service Desk
+          </div>
+
+          <script>
+            window.onload = function() {
+              window.print();
+            };
           </script>
         </body>
       </html>
@@ -1645,7 +1885,9 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
               <option value="all">All Statuses</option>
               <option value="Open">Open</option>
               <option value="Hold">Hold</option>
+              <option value="Open_Hold">Open & Hold</option>
               <option value="Closed">Closed</option>
+              <option value="Delay_Close">⏳ Delay Close &amp; Delay Hold (&gt;1 Day)</option>
             </select>
             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
               <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
@@ -1800,7 +2042,9 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
                 <option value="all">All Statuses</option>
                 <option value="Open">Open</option>
                 <option value="Hold">Hold</option>
+                <option value="Open_Hold">Open & Hold</option>
                 <option value="Closed">Closed</option>
+                <option value="Delay_Close">⏳ Delay Close &amp; Delay Hold (&gt;1 Day)</option>
               </select>
             </div>
 
@@ -1920,6 +2164,18 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
           >
             🟢 Closed ({tickets.filter(t => t.status && (t.status.trim().toLowerCase() === 'closed' || t.status.trim().toLowerCase() === 'close')).length})
           </button>
+          <button
+            id="quick-filter-delay-close-tab"
+            onClick={() => { setStatusFilter('Delay_Close'); setDateFilter('all'); setCurrentPage(1); }}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+              statusFilter === 'Delay_Close' || statusFilter === 'delay_close'
+                ? 'bg-amber-600 text-white shadow-xs border border-amber-600'
+                : 'text-amber-700 dark:text-amber-400 hover:text-amber-900 dark:hover:text-amber-200 bg-amber-500/10 dark:bg-amber-500/10 border border-amber-300/70 dark:border-amber-900/50'
+            }`}
+            title="List all calls taking >1 day: Delay Close (>1 Day) and Delay Hold (>1 Day)"
+          >
+            ⏳ Delay Close &amp; Delay Hold ({delayedTickets.length})
+          </button>
         </div>
 
         {/* Selected tickets action details */}
@@ -1998,6 +2254,57 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
         )}
       </div>
 
+      {/* Delay Close & Delay Hold Dedicated Active Banner */}
+      {(statusFilter === 'Delay_Close' || statusFilter === 'delay_close') && (
+        <div className="bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/10 border border-amber-300 dark:border-amber-800/80 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-lg shrink-0">
+              ⏳
+            </div>
+            <div>
+              <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                Delay Close &amp; Delay Hold Calls List ({filteredAndSortedTickets.length} Calls)
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
+                  Delay &gt; 1 Day
+                </span>
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                Showing all calls taking &gt; 1 day: completed calls with delayed closure ({delayCloseTickets.length}) and pending calls on hold ({delayHoldTickets.length}).
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap self-stretch md:self-auto justify-end">
+            <div className="px-3 py-1.5 bg-white dark:bg-slate-900 rounded-xl border border-amber-200 dark:border-amber-800 text-xs text-slate-600 dark:text-slate-300 font-medium">
+              Average Delay: <b className="text-amber-600 dark:text-amber-400 font-mono font-bold">{avgDelayCloseDays} Days</b>
+            </div>
+            <button
+              onClick={() => handleSort('resolution_days')}
+              className="px-3 py-1.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+              title="Sort by days taken"
+            >
+              <span>Sort by Days</span>
+              <span>{sortField === 'resolution_days' ? (sortDirection === 'asc' ? '⬆️' : '⬇️') : '↕️'}</span>
+            </button>
+            <button
+              onClick={handlePrintDelayCloseReport}
+              className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+              title="Print official Delay Close & Delay Hold report"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>Print Delay Report</span>
+            </button>
+            <button
+              onClick={handleExportExcel}
+              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+              title="Export tickets to Excel (.xlsx)"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export Excel</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Main Table or Card List */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
         {/* Card View (Mobile / Tablet Friendly) */}
@@ -2072,6 +2379,16 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
                           }`}>
                             ● {t.status}
                           </span>
+                          {dateDiff.isDelayClose && (
+                            <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 dark:border-amber-800" title="Delay Close: Took > 1 day to resolve">
+                              ⏳ Delay Close &gt;1d
+                            </span>
+                          )}
+                          {dateDiff.isDelayHold && (
+                            <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border border-purple-300 dark:border-purple-800" title="Delay Hold: On hold for > 1 day">
+                              ⏳ Delay Hold &gt;1d
+                            </span>
+                          )}
                         </div>
                       </div>
 
@@ -2307,9 +2624,21 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
                           {(() => {
                             const dateDiff = calculateDaysBetweenVisitAndClose(t.first_visit_date, t.close_date, t.date, t.status);
                             return (
-                              <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border ${dateDiff.badgeClass}`}>
-                                {dateDiff.text}
-                              </span>
+                              <div className="inline-flex items-center gap-1 justify-center">
+                                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border ${dateDiff.badgeClass}`}>
+                                  {dateDiff.text}
+                                </span>
+                                {dateDiff.isDelayClose && (
+                                  <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 dark:border-amber-800" title="Delayed closure: Took > 1 day to close">
+                                    Delay Close &gt;1d
+                                  </span>
+                                )}
+                                {dateDiff.isDelayHold && (
+                                  <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border border-purple-300 dark:border-purple-800" title="Delayed hold: On hold for > 1 day">
+                                    Delay Hold &gt;1d
+                                  </span>
+                                )}
+                              </div>
                             );
                           })()}
                         </td>

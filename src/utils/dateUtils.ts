@@ -56,6 +56,9 @@ export interface DateDiffResult {
   isSameDay: boolean;
   isClosed: boolean;
   isOpen: boolean;
+  isHold: boolean;
+  isDelayClose: boolean;
+  isDelayHold: boolean;
 }
 
 export const calculateDaysBetweenVisitAndClose = (
@@ -72,6 +75,10 @@ export const calculateDaysBetweenVisitAndClose = (
   const end = parseDateString(closeDate);
   const isClosed = isClosedStatus || !!end;
 
+  const isHoldStatus = status
+    ? status.trim().toLowerCase() === 'hold'
+    : false;
+
   // Primary start date: first visit date. Fallback start date: ticket creation date.
   const startVisit = parseDateString(firstVisitDate);
   const startCreated = parseDateString(ticketDate);
@@ -84,7 +91,10 @@ export const calculateDaysBetweenVisitAndClose = (
       badgeClass: 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700',
       isSameDay: false,
       isClosed: false,
-      isOpen: !isClosed
+      isOpen: !isClosed && !isHoldStatus,
+      isHold: isHoldStatus,
+      isDelayClose: false,
+      isDelayHold: false
     };
   }
 
@@ -97,7 +107,10 @@ export const calculateDaysBetweenVisitAndClose = (
         badgeClass: 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700',
         isSameDay: false,
         isClosed: true,
-        isOpen: false
+        isOpen: false,
+        isHold: false,
+        isDelayClose: false,
+        isDelayHold: false
       };
     }
 
@@ -112,7 +125,10 @@ export const calculateDaysBetweenVisitAndClose = (
           badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-900/50',
           isSameDay: true,
           isClosed: true,
-          isOpen: false
+          isOpen: false,
+          isHold: false,
+          isDelayClose: false,
+          isDelayHold: false
         };
       }
 
@@ -123,7 +139,10 @@ export const calculateDaysBetweenVisitAndClose = (
           badgeClass: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-900/50',
           isSameDay: false,
           isClosed: true,
-          isOpen: false
+          isOpen: false,
+          isHold: false,
+          isDelayClose: false,
+          isDelayHold: false
         };
       }
 
@@ -132,11 +151,14 @@ export const calculateDaysBetweenVisitAndClose = (
         days: diffDays,
         text: `${diffDays} Days`,
         badgeClass: isFast
-          ? 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-400 dark:border-indigo-900/50'
-          : 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-400 dark:border-purple-900/50',
+          ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900/50'
+          : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-900/50',
         isSameDay: false,
         isClosed: true,
-        isOpen: false
+        isOpen: false,
+        isHold: false,
+        isDelayClose: true,
+        isDelayHold: false
       };
     }
   }
@@ -147,6 +169,31 @@ export const calculateDaysBetweenVisitAndClose = (
     today.setHours(0, 0, 0, 0);
     const pendingMs = today.getTime() - start.getTime();
     const pendingDays = Math.max(0, Math.round(pendingMs / (1000 * 60 * 60 * 24)));
+
+    if (isHoldStatus) {
+      let badgeClass = 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-400 dark:border-purple-900/50';
+      if (pendingDays >= 5) {
+        badgeClass = 'bg-purple-100 text-purple-800 border-purple-300 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800';
+      }
+
+      const text = pendingDays === 0
+        ? '0 Days Hold (Today)'
+        : pendingDays === 1
+        ? '1 Day Hold'
+        : `${pendingDays} Days Hold`;
+
+      return {
+        days: pendingDays,
+        text,
+        badgeClass,
+        isSameDay: false,
+        isClosed: false,
+        isOpen: false,
+        isHold: true,
+        isDelayClose: false,
+        isDelayHold: pendingDays > 1
+      };
+    }
 
     let badgeClass = 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900/50';
     if (pendingDays >= 5) {
@@ -167,7 +214,10 @@ export const calculateDaysBetweenVisitAndClose = (
       badgeClass,
       isSameDay: false,
       isClosed: false,
-      isOpen: true
+      isOpen: true,
+      isHold: false,
+      isDelayClose: false,
+      isDelayHold: false
     };
   }
 
@@ -177,6 +227,41 @@ export const calculateDaysBetweenVisitAndClose = (
     badgeClass: 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700',
     isSameDay: false,
     isClosed: false,
-    isOpen: true
+    isOpen: !isClosed && !isHoldStatus,
+    isHold: isHoldStatus,
+    isDelayClose: false,
+    isDelayHold: false
   };
+};
+
+export const isTicketDelayClose = (
+  firstVisitDate?: string | number,
+  closeDate?: string | number,
+  ticketDate?: string | number,
+  status?: string
+): boolean => {
+  const res = calculateDaysBetweenVisitAndClose(firstVisitDate, closeDate, ticketDate, status);
+  return !!res.isClosed && res.days !== null && res.days > 1;
+};
+
+export const isTicketDelayHold = (
+  firstVisitDate?: string | number,
+  closeDate?: string | number,
+  ticketDate?: string | number,
+  status?: string
+): boolean => {
+  const isHold = status ? status.trim().toLowerCase() === 'hold' : false;
+  if (!isHold) return false;
+  const res = calculateDaysBetweenVisitAndClose(firstVisitDate, closeDate, ticketDate, status);
+  return res.days !== null && res.days > 1;
+};
+
+export const isTicketDelayed = (
+  firstVisitDate?: string | number,
+  closeDate?: string | number,
+  ticketDate?: string | number,
+  status?: string
+): boolean => {
+  return isTicketDelayClose(firstVisitDate, closeDate, ticketDate, status) ||
+         isTicketDelayHold(firstVisitDate, closeDate, ticketDate, status);
 };

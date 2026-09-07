@@ -1383,6 +1383,26 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                         }`}>
                           ● {t.status}
                         </span>
+                        {(() => {
+                          const dateDiff = calculateDaysBetweenVisitAndClose(t.first_visit_date, t.close_date, t.date, t.status);
+                          return (
+                            <div className="flex items-center gap-1">
+                              <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border ${dateDiff.badgeClass}`}>
+                                {dateDiff.text}
+                              </span>
+                              {dateDiff.isDelayClose && (
+                                <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 dark:border-amber-800" title="Delay Close: Took > 1 day to resolve">
+                                  ⏳ Delay Close &gt;1d
+                                </span>
+                              )}
+                              {dateDiff.isDelayHold && (
+                                <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 border border-purple-300 dark:border-purple-800" title="Delay Hold: On hold for > 1 day">
+                                  ⏳ Delay Hold &gt;1d
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </div>
 
                       <div className="text-xs text-slate-500 dark:text-slate-400 space-y-1">
