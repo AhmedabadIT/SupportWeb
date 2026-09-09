@@ -21,9 +21,12 @@ import {
   Search,
   X,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Calendar
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { QuarterDelayReportModal } from './QuarterDelayReportModal';
+import { getQuarterStats, generateQuarterWiseDelayPrintHTML } from '../utils/quarterDelayUtils';
 
 interface AdminDashboardProps {
   tickets: Ticket[];
@@ -43,6 +46,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Database files state
   const [dbFiles, setDbFiles] = React.useState<any[]>([]);
   const [loadingFiles, setLoadingFiles] = React.useState(true);
+  const [showQuarterDelayModal, setShowQuarterDelayModal] = React.useState(false);
 
   const fetchDbFiles = async () => {
     try {
@@ -1188,12 +1192,45 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <div className="flex items-center gap-2 flex-wrap self-stretch sm:self-auto justify-end">
             <button
-              onClick={handlePrintDelayCloseCalls}
-              className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
-              title="Print official Delay Close and Delay Hold tickets report"
+              onClick={() => {
+                const printWindow = window.open('', '_blank');
+                if (!printWindow) {
+                  alert('Popup blocked. Please allow popups to print the quarter-wise delay report.');
+                  return;
+                }
+                const currentYr = new Date().getFullYear().toString();
+                const html = generateQuarterWiseDelayPrintHTML({
+                  quarterStats: getQuarterStats(tickets, currentYr, 'amc'),
+                  year: currentYr,
+                  scheme: 'amc',
+                  selectedQuarterId: 'all'
+                });
+                printWindow.document.write(html);
+                printWindow.document.close();
+              }}
+              className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+              title="Print official Comprehensive Quarter-Wise Delay Close & Hold Report"
             >
               <Printer className="w-4 h-4" />
-              <span>Print Delay Report</span>
+              <span>Print Quarter-wise Report</span>
+            </button>
+
+            <button
+              onClick={() => setShowQuarterDelayModal(true)}
+              className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+              title="Open interactive Quarter-wise Delay Close & Hold breakdown & export dialog"
+            >
+              <Calendar className="w-4 h-4" />
+              <span>Quarter-wise Matrix</span>
+            </button>
+
+            <button
+              onClick={handlePrintDelayCloseCalls}
+              className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 text-xs font-bold transition-all border border-white/15 flex items-center gap-1.5 cursor-pointer"
+              title="Print standard list of all Delay Close and Delay Hold tickets"
+            >
+              <Printer className="w-4 h-4" />
+              <span>Print All Delayed</span>
             </button>
 
             <button
@@ -1264,6 +1301,41 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </span>
           </div>
         )}
+
+        {/* Quarter-Wise Live Breakdown Strip */}
+        <div className="border-t border-white/10 pt-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 text-amber-200 font-bold">
+            <Layers className="w-3.5 h-3.5 text-amber-400" />
+            <span>Quarter-Wise Summary ({new Date().getFullYear()} AMC):</span>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            {getQuarterStats(tickets, new Date().getFullYear().toString(), 'amc').map(qs => (
+              <button
+                key={qs.quarter.id}
+                onClick={() => setShowQuarterDelayModal(true)}
+                className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/10 text-white text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer"
+                title={`${qs.quarter.name}: ${qs.totalDelayedCount} delayed (${qs.delayCloseCount} closed, ${qs.delayHoldCount} on hold, avg ${qs.avgDelayDays}d)`}
+              >
+                <span className="font-bold">{qs.quarter.shortName}</span>
+                <span className="text-[10px] font-mono font-bold text-amber-300 bg-amber-950/80 px-1.5 py-0.2 rounded border border-amber-600/30">
+                  {qs.totalDelayedCount} Delayed
+                </span>
+                <span className="text-[10px] text-amber-200/70 hidden sm:inline">
+                  ({qs.avgDelayDays}d avg)
+                </span>
+              </button>
+            ))}
+
+            <button
+              onClick={() => setShowQuarterDelayModal(true)}
+              className="text-amber-300 hover:text-amber-200 text-xs font-bold flex items-center gap-1 ml-1 cursor-pointer underline"
+            >
+              <span>Audit &amp; Export</span>
+              <span>➔</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Regional Director Monthly Report Card */}
@@ -1994,6 +2066,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         )}
       </div>
+
+      {/* Quarter-Wise Delay Close & Delay Hold Comprehensive Report Modal */}
+      <QuarterDelayReportModal
+        isOpen={showQuarterDelayModal}
+        onClose={() => setShowQuarterDelayModal(false)}
+        tickets={tickets}
+        onNavigateToTicket={onEditTicket}
+      />
     </div>
   );
 };

@@ -29,6 +29,7 @@ import {
   Clock
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { QuarterDelayReportModal } from './QuarterDelayReportModal';
 
 type ReportPeriodType = 'month' | 'quarter';
 
@@ -41,10 +42,10 @@ interface ReportPeriod {
 
 const reportPeriods: ReportPeriod[] = [
   // Quarters
-  { id: 'q-feb-apr', label: 'Feb - Apr', type: 'quarter', months: [1, 2, 3] },
-  { id: 'q-may-jul', label: 'May - Jul', type: 'quarter', months: [4, 5, 6] },
-  { id: 'q-aug-oct', label: 'Aug - Oct', type: 'quarter', months: [7, 8, 9] },
-  { id: 'q-nov-jan', label: 'Nov - Jan', type: 'quarter', months: [10, 11, 0] },
+  { id: 'q-feb-apr', label: 'Quarter 1 (Feb – Apr)', type: 'quarter', months: [1, 2, 3] },
+  { id: 'q-may-jul', label: 'Quarter 2 (May – Jul)', type: 'quarter', months: [4, 5, 6] },
+  { id: 'q-aug-oct', label: 'Quarter 3 (Aug – Oct)', type: 'quarter', months: [7, 8, 9] },
+  { id: 'q-nov-jan', label: 'Quarter 4 (Nov – Jan)', type: 'quarter', months: [10, 11, 0] },
   
   // Months
   { id: 'm-0', label: 'January', type: 'month', months: [0] },
@@ -283,6 +284,7 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
 
   // Monthly / Quarter-wise Log Reports State
   const [showLogsReportModal, setShowLogsReportModal] = useState(false);
+  const [showQuarterDelayModal, setShowQuarterDelayModal] = useState(false);
   const [reportPeriodType, setReportPeriodType] = useState<ReportPeriodType>('quarter');
   const [selectedReportPeriodId, setSelectedReportPeriodId] = useState<string>('q-feb-apr');
   const [selectedReportYear, setSelectedReportYear] = useState<string>(() => {
@@ -322,7 +324,16 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
       const parsed = getTicketYearAndMonth(t);
       if (!parsed) return false;
       
-      // Check year match
+      // Check year and month match (special handling for AMC Quarter 4 which spans Nov, Dec and Jan)
+      if (activePeriod.id === 'q-nov-jan') {
+        const nextYr = (parseInt(selectedReportYear, 10) + 1).toString();
+        const matchesNovDecThisYear = (parsed.monthIndex === 10 || parsed.monthIndex === 11) && parsed.year === selectedReportYear;
+        const matchesJanNextYear = parsed.monthIndex === 0 && parsed.year === nextYr;
+        const matchesJanThisYear = parsed.monthIndex === 0 && parsed.year === selectedReportYear;
+        return matchesNovDecThisYear || matchesJanNextYear || matchesJanThisYear;
+      }
+      
+      // Check standard year match
       if (parsed.year !== selectedReportYear) return false;
       
       // Check month match
@@ -2286,6 +2297,14 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
               <span>{sortField === 'resolution_days' ? (sortDirection === 'asc' ? '⬆️' : '⬇️') : '↕️'}</span>
             </button>
             <button
+              onClick={() => setShowQuarterDelayModal(true)}
+              className="px-3.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl text-xs font-black transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+              title="Print official Comprehensive Quarter-Wise Delay Close & Hold Report"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>Quarter-wise Report</span>
+            </button>
+            <button
               onClick={handlePrintDelayCloseReport}
               className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
               title="Print official Delay Close & Delay Hold report"
@@ -3217,6 +3236,13 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
                           const count = tickets.filter(t => {
                             const parsed = getTicketYearAndMonth(t);
                             if (!parsed) return false;
+                            if (period.id === 'q-nov-jan') {
+                              const nextYr = (parseInt(selectedReportYear, 10) + 1).toString();
+                              const matchesNovDecThisYear = (parsed.monthIndex === 10 || parsed.monthIndex === 11) && parsed.year === selectedReportYear;
+                              const matchesJanNextYear = parsed.monthIndex === 0 && parsed.year === nextYr;
+                              const matchesJanThisYear = parsed.monthIndex === 0 && parsed.year === selectedReportYear;
+                              return matchesNovDecThisYear || matchesJanNextYear || matchesJanThisYear;
+                            }
                             return parsed.year === selectedReportYear && period.months.includes(parsed.monthIndex);
                           }).length;
 
@@ -3431,6 +3457,14 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
           </div>
         )}
       </AnimatePresence>
+
+      {/* Quarter-Wise Delay Close & Delay Hold Comprehensive Report Modal */}
+      <QuarterDelayReportModal
+        isOpen={showQuarterDelayModal}
+        onClose={() => setShowQuarterDelayModal(false)}
+        tickets={tickets}
+        onNavigateToTicket={onEditTicket}
+      />
     </div>
   );
 };
