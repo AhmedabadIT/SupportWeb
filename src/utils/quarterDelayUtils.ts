@@ -1,5 +1,5 @@
 import { Ticket } from '../types';
-import { calculateDaysBetweenVisitAndClose, parseDateString, isTicketDelayClose, isTicketDelayHold, isTicketDelayed } from './dateUtils';
+import { calculateDaysBetweenVisitAndClose, parseDateString, isTicketDelayClose, isTicketDelayHold, isTicketDelayed, formatToFullCustomDate } from './dateUtils';
 import * as XLSX from 'xlsx';
 
 export type QuarterScheme = 'amc' | 'calendar';
@@ -240,12 +240,12 @@ export const generateQuarterWiseDelayPrintHTML = (options: {
               ${t.status || 'Open'}
             </span>
           </td>
-          <td>${t.date || '-'}</td>
-          <td>${t.first_visit_date || '-'}</td>
+          <td>${formatToFullCustomDate(t.date) || '-'}</td>
+          <td>${formatToFullCustomDate(t.first_visit_date) || '-'}</td>
           <td style="text-align: center; ${hasHoldDate ? 'font-weight: 700; color: #7e22ce; background-color: #faf5ff;' : 'color: #9ca3af;'}">
-            ${hasHoldDate ? t.hold_date : '-'}
+            ${hasHoldDate ? (formatToFullCustomDate(t.hold_date) || '-') : '-'}
           </td>
-          <td style="font-weight: 600;">${t.close_date || '-'}</td>
+          <td style="font-weight: 600;">${formatToFullCustomDate(t.close_date) || '-'}</td>
           <td style="text-align: center; font-weight: 800; ${isHold ? 'color: #7e22ce; background-color: #faf5ff;' : 'color: #b45309; background-color: #fffbeb;'}">
             ${item.text}
           </td>
@@ -695,10 +695,10 @@ export const exportQuarterWiseDelayExcel = (options: {
         globalIndex++,
         t.ticket_id || '',
         t.status || '',
-        t.date || '',
-        t.first_visit_date || '',
-        t.hold_date || '',
-        t.close_date || '',
+        formatToFullCustomDate(t.date),
+        formatToFullCustomDate(t.first_visit_date),
+        formatToFullCustomDate(t.hold_date),
+        formatToFullCustomDate(t.close_date),
         item.text,
         item.days,
         t.username || '',

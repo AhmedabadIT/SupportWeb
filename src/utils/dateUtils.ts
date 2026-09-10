@@ -265,3 +265,60 @@ export const isTicketDelayed = (
   return isTicketDelayClose(firstVisitDate, closeDate, ticketDate, status) ||
          isTicketDelayHold(firstVisitDate, closeDate, ticketDate, status);
 };
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+/**
+ * Formats any input date string/number to the standardized format: "09 September 2026"
+ * with a 2-digit day, full month name, and 4-digit year.
+ */
+export const formatToFullCustomDate = (dateVal?: string | number | null): string => {
+  if (dateVal === undefined || dateVal === null) return '';
+  const s = String(dateVal).trim();
+  if (!s || s === 'N/A' || s === 'undefined' || s === 'null' || s === '-') return '';
+
+  // If already in "09 September 2026" or "9 September 2026" format
+  const alreadyFormatted = s.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+  if (alreadyFormatted) {
+    const day = alreadyFormatted[1].padStart(2, '0');
+    const month = alreadyFormatted[2];
+    const year = alreadyFormatted[3];
+    return `${day} ${month} ${year}`;
+  }
+
+  // Handle DD-MM-YYYY or DD/MM/YYYY specifically (e.g. 09-09-2026 or 9-9-2026)
+  const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if (dmy) {
+    const day = dmy[1].padStart(2, '0');
+    const monthIdx = parseInt(dmy[2], 10) - 1;
+    const year = dmy[3];
+    if (monthIdx >= 0 && monthIdx < 12) {
+      return `${day} ${MONTH_NAMES[monthIdx]} ${year}`;
+    }
+  }
+
+  // Handle YYYY-MM-DD or YYYY/MM/DD specifically (e.g. 2026-09-09)
+  const ymd = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (ymd) {
+    const year = ymd[1];
+    const monthIdx = parseInt(ymd[2], 10) - 1;
+    const day = ymd[3].padStart(2, '0');
+    if (monthIdx >= 0 && monthIdx < 12) {
+      return `${day} ${MONTH_NAMES[monthIdx]} ${year}`;
+    }
+  }
+
+  // Fallback to parseDateString
+  const d = parseDateString(s);
+  if (d && !isNaN(d.getTime())) {
+    const day = String(d.getDate()).padStart(2, '0');
+    const monthName = MONTH_NAMES[d.getMonth()];
+    const year = d.getFullYear();
+    return `${day} ${monthName} ${year}`;
+  }
+
+  return s;
+};

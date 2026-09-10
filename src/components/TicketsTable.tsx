@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Ticket, Engineer } from '../types';
 import * as XLSX from 'xlsx';
-import { calculateDaysBetweenVisitAndClose, isTicketDelayClose, isTicketDelayHold, isTicketDelayed } from '../utils/dateUtils';
+import { calculateDaysBetweenVisitAndClose, isTicketDelayClose, isTicketDelayHold, isTicketDelayed, formatToFullCustomDate } from '../utils/dateUtils';
 import { normalizeModelString } from '../utils/modelNormalization';
 import { INITIAL_ENGINEERS } from '../utils/initialData';
 import { 
@@ -91,37 +91,7 @@ const getTicketYearAndMonth = (t: Ticket): { year: string; monthIndex: number } 
   return null;
 };
 
-const formatToCustomDate = (dateStr?: string) => {
-  if (!dateStr || dateStr === 'N/A' || dateStr.trim() === '') return '';
-  const parts = dateStr.split('-');
-  if (parts.length === 3) {
-    const year = parts[0];
-    const monthIndex = parseInt(parts[1], 10) - 1;
-    const day = parseInt(parts[2], 10);
-    const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
-    if (monthIndex >= 0 && monthIndex < 12 && !isNaN(day)) {
-      return `${day} ${months[monthIndex]} ${year}`;
-    }
-  }
-  
-  try {
-    const d = new Date(dateStr);
-    if (!isNaN(d.getTime())) {
-      const day = d.getDate();
-      const months = [
-        'January', 'February', 'March', 'April', 'May', 'June',
-        'July', 'August', 'September', 'October', 'November', 'December'
-      ];
-      return `${day} ${months[d.getMonth()]} ${d.getFullYear()}`;
-    }
-  } catch (e) {
-    // ignore
-  }
-  return dateStr;
-};
+const formatToCustomDate = formatToFullCustomDate;
 
 export const compareTicketsAscending = (a: Ticket, b: Ticket): number => {
   const tidA = String(a.ticket_id || '').trim();
@@ -173,7 +143,7 @@ export const formatEngineerShortName = (name?: string | null): string => {
 
 const formatTicketHorizontal = (t: Ticket): string => {
   const tid = t.ticket_id || '';
-  const dateVal = t.date || '';
+  const dateVal = formatToFullCustomDate(t.date);
   const usernameVal = t.username || '';
   const contactVal = t.contact || '';
   const locationVal = t.location || '';
@@ -184,9 +154,9 @@ const formatTicketHorizontal = (t: Ticket): string => {
   const problemVal = t.problem || '';
   const engineerVal = formatEngineerShortName(t.engineer);
   const actionVal = (t.action_taken === 'N/A' || !t.action_taken) ? '' : t.action_taken;
-  const firstVisitVal = t.first_visit_date || '';
-  const holdVal = t.hold_date || '';
-  const closeVal = t.close_date || '';
+  const firstVisitVal = formatToFullCustomDate(t.first_visit_date);
+  const holdVal = formatToFullCustomDate(t.hold_date);
+  const closeVal = formatToFullCustomDate(t.close_date);
   const resolutionDaysVal = calculateDaysBetweenVisitAndClose(t.first_visit_date, t.close_date, t.date, t.status).text;
   const statusVal = t.status || '';
   const remarkVal = (t.engineer_remark === 'N/A' || !t.engineer_remark) ? '' : t.engineer_remark;
@@ -565,7 +535,7 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
     const data = filteredAndSortedTickets.map((t, idx) => ({
       'Sr No': idx + 1,
       'Ticket ID': t.ticket_id,
-      'Date': t.date,
+      'Date': formatToFullCustomDate(t.date),
       'Username': t.username,
       'Contact': t.contact,
       'Location': t.location,
@@ -578,9 +548,9 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
       'Engineer': formatEngineerShortName(t.engineer),
       'Status': t.status,
       'Action Taken': t.action_taken || '',
-      'First Visit Date': t.first_visit_date || '',
-      'Hold Date': t.hold_date || '',
-      'Close Date': t.close_date || '',
+      'First Visit Date': formatToFullCustomDate(t.first_visit_date),
+      'Hold Date': formatToFullCustomDate(t.hold_date),
+      'Close Date': formatToFullCustomDate(t.close_date),
       'Remarks': t.engineer_remark || '',
       'Resolution Days': calculateDaysBetweenVisitAndClose(t.first_visit_date, t.close_date, t.date, t.status).text
     }));
@@ -638,7 +608,7 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
     const rows = filteredAndSortedTickets.map((t, idx) => [
       idx + 1,
       t.ticket_id,
-      t.date,
+      formatToFullCustomDate(t.date),
       escapeCSV(t.username),
       escapeCSV(t.contact),
       escapeCSV(t.location),
@@ -651,9 +621,9 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
       escapeCSV(formatEngineerShortName(t.engineer)),
       escapeCSV(t.status),
       escapeCSV(t.action_taken || ''),
-      escapeCSV(t.first_visit_date || ''),
-      escapeCSV(t.hold_date || ''),
-      escapeCSV(t.close_date || ''),
+      escapeCSV(formatToFullCustomDate(t.first_visit_date)),
+      escapeCSV(formatToFullCustomDate(t.hold_date)),
+      escapeCSV(formatToFullCustomDate(t.close_date)),
       escapeCSV(t.engineer_remark || ''),
       escapeCSV(calculateDaysBetweenVisitAndClose(t.first_visit_date, t.close_date, t.date, t.status).text)
     ]);
@@ -709,7 +679,7 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
       const srNo = String(idx + 1);
       
       const tid = t.ticket_id || '';
-      const dateVal = t.date || '';
+      const dateVal = formatToFullCustomDate(t.date);
       const usernameVal = t.username || '';
       const contactVal = t.contact || '';
       const locationVal = t.location || '';
@@ -720,9 +690,9 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
       const problemVal = t.problem || '';
       const engineerVal = formatEngineerShortName(t.engineer);
       const actionVal = (t.action_taken === 'N/A' || !t.action_taken) ? '' : t.action_taken;
-      const firstVisitVal = t.first_visit_date || '';
-      const holdVal = t.hold_date || '';
-      const closeVal = t.close_date || '';
+      const firstVisitVal = formatToFullCustomDate(t.first_visit_date);
+      const holdVal = formatToFullCustomDate(t.hold_date);
+      const closeVal = formatToFullCustomDate(t.close_date);
       const resolutionDaysVal = calculateDaysBetweenVisitAndClose(t.first_visit_date, t.close_date, t.date, t.status).text;
       const statusVal = t.status || '';
       const remarkVal = (t.engineer_remark === 'N/A' || !t.engineer_remark) ? '' : t.engineer_remark;
@@ -773,7 +743,7 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
       <tr>
         <td class="col-sr">${idx + 1}</td>
         <td class="col-id">${t.ticket_id || '-'}</td>
-        <td class="col-date">${t.date || '-'}</td>
+        <td class="col-date">${formatToFullCustomDate(t.date) || '-'}</td>
         <td class="col-user">${t.username || '-'}</td>
         <td class="col-loc">${t.location || '-'}</td>
         <td class="col-prod">${t.product || '-'}</td>
@@ -783,9 +753,9 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
           <span class="status-badge ${t.status.toLowerCase()}">${t.status}</span>
         </td>
         <td class="col-action">${t.action_taken || '-'}</td>
-        <td class="col-date">${t.first_visit_date || '-'}</td>
-        <td class="col-date">${t.hold_date || '-'}</td>
-        <td class="col-date">${t.close_date || '-'}</td>
+        <td class="col-date">${formatToFullCustomDate(t.first_visit_date) || '-'}</td>
+        <td class="col-date">${formatToFullCustomDate(t.hold_date) || '-'}</td>
+        <td class="col-date">${formatToFullCustomDate(t.close_date) || '-'}</td>
         <td class="col-remarks">${t.engineer_remark || '-'}</td>
       </tr>
     `).join('');
@@ -1198,7 +1168,7 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
       <tr>
         <td class="col-sr">${idx + 1}</td>
         <td class="col-id">${t.ticket_id || '-'}</td>
-        <td class="col-date">${t.date || '-'}</td>
+        <td class="col-date">${formatToFullCustomDate(t.date) || '-'}</td>
         <td class="col-user">${t.username || '-'}</td>
         <td class="col-loc">${t.location || '-'}</td>
         <td class="col-prod">${t.product || '-'}</td>
@@ -1208,9 +1178,9 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
           <span class="status-badge ${t.status.toLowerCase()}">${t.status}</span>
         </td>
         <td class="col-action">${t.action_taken || '-'}</td>
-        <td class="col-date">${t.first_visit_date || '-'}</td>
-        <td class="col-date">${t.hold_date || '-'}</td>
-        <td class="col-date">${t.close_date || '-'}</td>
+        <td class="col-date">${formatToFullCustomDate(t.first_visit_date) || '-'}</td>
+        <td class="col-date">${formatToFullCustomDate(t.hold_date) || '-'}</td>
+        <td class="col-date">${formatToFullCustomDate(t.close_date) || '-'}</td>
         <td class="col-remarks">${t.engineer_remark || '-'}</td>
       </tr>
     `).join('');
@@ -2615,7 +2585,7 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
                             </button>
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">{t.date}</td>
+                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">{formatToFullCustomDate(t.date) || t.date || '-'}</td>
                         <td className="px-3 py-2.5 font-bold text-slate-800 dark:text-slate-100">{t.username}</td>
                         <td className="px-3 py-2.5 font-semibold text-slate-700 dark:text-slate-300">{t.contact}</td>
                         <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300 max-w-[180px] truncate" title={t.location}>{t.location}</td>
@@ -2626,9 +2596,9 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
                         <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300 max-w-[200px] truncate" title={t.problem}>{t.problem}</td>
                         <td className="px-3 py-2.5 font-bold text-slate-800 dark:text-slate-200">{t.engineer || 'Unassigned'}</td>
                         <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300 max-w-[200px] truncate" title={t.action_taken}>{t.action_taken || 'N/A'}</td>
-                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">{t.first_visit_date || 'N/A'}</td>
-                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">{t.hold_date || 'N/A'}</td>
-                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">{t.close_date || 'N/A'}</td>
+                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">{formatToFullCustomDate(t.first_visit_date) || t.first_visit_date || 'N/A'}</td>
+                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">{formatToFullCustomDate(t.hold_date) || t.hold_date || 'N/A'}</td>
+                        <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">{formatToFullCustomDate(t.close_date) || t.close_date || 'N/A'}</td>
                         <td className="px-3 py-2.5 text-center">
                           <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${
                             t.status && t.status.trim().toLowerCase() === 'open' ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800' :
@@ -3323,7 +3293,7 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
                             return [
                               srNo,
                               t.ticket_id || '',
-                              t.date || '',
+                              formatToFullCustomDate(t.date),
                               t.username || '',
                               t.contact || '',
                               t.location || '',
@@ -3334,9 +3304,9 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
                               t.problem || '',
                               formatEngineerShortName(t.engineer),
                               (t.action_taken === 'N/A' || !t.action_taken) ? '' : t.action_taken,
-                              t.first_visit_date || '',
-                              t.hold_date || '',
-                              t.close_date || '',
+                              formatToFullCustomDate(t.first_visit_date),
+                              formatToFullCustomDate(t.hold_date),
+                              formatToFullCustomDate(t.close_date),
                               t.status || '',
                               (t.engineer_remark === 'N/A' || !t.engineer_remark) ? '' : t.engineer_remark,
                               calculateDaysBetweenVisitAndClose(t.first_visit_date, t.close_date, t.date, t.status).text
@@ -3432,7 +3402,7 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
                                   </button>
                                 </div>
                               </td>
-                              <td className="px-4 py-3 whitespace-nowrap">{t.date}</td>
+                              <td className="px-4 py-3 whitespace-nowrap">{formatToFullCustomDate(t.date) || t.date}</td>
                               <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-200">{t.username}</td>
                               <td className="px-4 py-3 truncate max-w-[150px]" title={t.location}>{t.location}</td>
                               <td className="px-4 py-3 truncate max-w-[120px]" title={t.engineer}>{t.engineer}</td>

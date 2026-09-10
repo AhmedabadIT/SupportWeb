@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Ticket } from '../types';
+import { formatToFullCustomDate } from '../utils/dateUtils';
 import { 
   getQuarterStats, 
   generateQuarterWiseDelayPrintHTML, 
@@ -155,10 +156,10 @@ export const QuarterDelayReportModal: React.FC<QuarterDelayReportModalProps> = (
         item.quarterName,
         t.ticket_id || '',
         t.status || '',
-        t.date || '',
-        t.first_visit_date || '',
-        t.hold_date || '',
-        t.close_date || '',
+        formatToFullCustomDate(t.date),
+        formatToFullCustomDate(t.first_visit_date),
+        formatToFullCustomDate(t.hold_date),
+        formatToFullCustomDate(t.close_date),
         item.text,
         t.username || '',
         t.location || '',
