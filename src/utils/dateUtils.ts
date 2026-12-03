@@ -322,3 +322,26 @@ export const formatToFullCustomDate = (dateVal?: string | number | null): string
 
   return s;
 };
+
+export const isTicketDateToday = (dateVal?: string | number | null): boolean => {
+  if (dateVal === undefined || dateVal === null) return false;
+  const parsed = parseDateString(dateVal);
+  if (!parsed) return false;
+  const now = new Date();
+  return (
+    parsed.getFullYear() === now.getFullYear() &&
+    parsed.getMonth() === now.getMonth() &&
+    parsed.getDate() === now.getDate()
+  );
+};
+
+export const isTicketWithinLastDays = (dateVal: string | number | undefined | null, days: number): boolean => {
+  if (dateVal === undefined || dateVal === null) return false;
+  const parsed = parseDateString(dateVal);
+  if (!parsed) return false;
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const diffDays = (todayStart.getTime() - parsed.getTime()) / (1000 * 60 * 60 * 24);
+  return diffDays >= 0 && diffDays <= days;
+};
+

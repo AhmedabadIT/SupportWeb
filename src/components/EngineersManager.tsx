@@ -661,7 +661,7 @@ export const EngineersManager: React.FC<EngineersManagerProps> = ({
                         className="w-full text-xs p-1.5 border border-slate-200 dark:border-slate-800 rounded bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200"
                         placeholder="Computer Certificate"
                       />
-                      <div className="flex items-center gap-3 py-1.5 px-2.5 bg-slate-50 dark:bg-slate-950/45 rounded-lg border border-slate-150 dark:border-slate-800/80">
+                      <div className="flex items-center gap-3 py-1.5 px-2.5 bg-slate-50 dark:bg-slate-950/45 rounded-lg border border-slate-200 dark:border-slate-800/80">
                         <label className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer font-bold shrink-0">
                           <input
                             type="checkbox"
@@ -808,7 +808,7 @@ export const EngineersManager: React.FC<EngineersManagerProps> = ({
                               referrerPolicy="no-referrer"
                             />
                           ) : (
-                            <div className="w-14 h-14 rounded-xl bg-slate-50 dark:bg-slate-850 flex items-center justify-center shrink-0 border border-slate-200/60 dark:border-slate-800/60 p-2.5 shadow-inner">
+                            <div className="w-14 h-14 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center shrink-0 border border-slate-200/60 dark:border-slate-800/60 p-2.5 shadow-inner">
                               <GurmystLogo size={34} />
                             </div>
                           )}
@@ -1009,7 +1009,7 @@ export const EngineersManager: React.FC<EngineersManagerProps> = ({
             }
           `}</style>
 
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-150 dark:border-slate-800 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
             <div className="flex justify-between items-center px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/20 no-print">
               <div className="flex items-center gap-2">
@@ -1091,7 +1091,7 @@ export const EngineersManager: React.FC<EngineersManagerProps> = ({
 
                 {/* Print Notice for iframe users */}
                 {window.self !== window.top && (
-                  <div className="p-3 bg-indigo-50/50 border border-indigo-150/50 dark:bg-indigo-950/20 dark:border-indigo-900/30 rounded-xl text-[11px] text-indigo-800 dark:text-indigo-300 leading-relaxed no-print">
+                  <div className="p-3 bg-indigo-50/50 border border-indigo-200/70 dark:bg-indigo-950/20 dark:border-indigo-900/30 rounded-xl text-[11px] text-indigo-800 dark:text-indigo-300 leading-relaxed no-print">
                     <span className="font-bold">💡 Preview Notice:</span> If the print dialog does not open, click the <strong>Open in new tab</strong> button at the top-right of your screen and print from there!
                   </div>
                 )}
@@ -1174,7 +1174,7 @@ export const EngineersManager: React.FC<EngineersManagerProps> = ({
                                     referrerPolicy="no-referrer"
                                   />
                                 ) : (
-                                  <div className="w-14 h-14 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 border border-slate-250 p-2 shadow-xs">
+                                  <div className="w-14 h-14 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 border border-slate-200 p-2 shadow-xs">
                                     <GurmystLogo size={34} />
                                   </div>
                                 )}
@@ -1188,13 +1188,13 @@ export const EngineersManager: React.FC<EngineersManagerProps> = ({
                                       eng.resigned
                                         ? 'bg-rose-50 text-rose-700 border-rose-200'
                                         : eng.active
-                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-150'
+                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                         : 'bg-slate-100 text-slate-600 border-slate-200'
                                     }`}>
                                       {eng.resigned ? `RESIGNED (${eng.resignation_date || 'N/A'})` : eng.active ? 'ACTIVE' : 'ON LEAVE / INACTIVE'}
                                     </span>
                                     {eng.location && (
-                                      <span className="text-[9px] font-bold text-slate-500 bg-slate-50 border border-slate-150 px-1 py-0.5 rounded truncate">
+                                      <span className="text-[9px] font-bold text-slate-500 bg-slate-50 border border-slate-200 px-1 py-0.5 rounded truncate">
                                         {eng.location}
                                       </span>
                                     )}
@@ -1218,12 +1218,12 @@ export const EngineersManager: React.FC<EngineersManagerProps> = ({
                                     {(eng.education || eng.experience) && (
                                       <div className="flex items-center gap-2 pt-0.5 flex-wrap">
                                         {eng.education && (
-                                          <span className="bg-slate-50 text-slate-700 px-1 py-0.5 rounded text-[9px] border border-slate-150">
+                                          <span className="bg-slate-50 text-slate-700 px-1 py-0.5 rounded text-[9px] border border-slate-200">
                                             🎓 {eng.education}
                                           </span>
                                         )}
                                         {eng.experience && (
-                                          <span className="bg-slate-50 text-slate-700 px-1 py-0.5 rounded text-[9px] border border-slate-150">
+                                          <span className="bg-slate-50 text-slate-700 px-1 py-0.5 rounded text-[9px] border border-slate-200">
                                             📅 {eng.experience} Exp
                                           </span>
                                         )}

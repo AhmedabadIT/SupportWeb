@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
-@variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -104,5 +104,12 @@ html, body {
 .radar-sweep-cone {
   animation: radar-sweep-rotate 4s linear infinite;
   transform-origin: center center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-ping-ring,
+  .radar-sweep-cone {
+    animation: none !important;
+  }
 }
 

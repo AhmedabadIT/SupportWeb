@@ -1,6 +1,6 @@
 import React from 'react';
 import { Ticket, Engineer } from '../types';
-import { calculateDaysBetweenVisitAndClose, parseDateString, isTicketDelayClose, isTicketDelayHold, isTicketDelayed } from '../utils/dateUtils';
+import { calculateDaysBetweenVisitAndClose, parseDateString, isTicketDelayClose, isTicketDelayHold, isTicketDelayed, isTicketDateToday } from '../utils/dateUtils';
 import { 
   BarChart2, 
   Clock, 
@@ -34,6 +34,7 @@ interface AdminDashboardProps {
   onNavigateToTab: (tab: any) => void;
   onEditTicket: (ticket: Ticket) => void;
   onKpiClick?: (status: string, date: 'all' | 'today' | 'week' | 'month') => void;
+  showToast?: (msg: string, type: 'success' | 'error' | 'info') => void;
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ 
@@ -41,7 +42,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   engineers, 
   onNavigateToTab,
   onEditTicket,
-  onKpiClick
+  onKpiClick,
+  showToast
 }) => {
   // Database files state
   const [dbFiles, setDbFiles] = React.useState<any[]>([]);
@@ -72,7 +74,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }, [tickets]);
 
   const handleDownloadFile = (filename: string) => {
-    window.open(`/api/db/download?file=${encodeURIComponent(filename)}`, '_blank');
+    const link = document.createElement('a');
+    link.href = `/api/db/download?file=${encodeURIComponent(filename)}`;
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   // Stat calculations
@@ -81,9 +88,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const holdCount = tickets.filter(t => t.status && t.status.trim().toLowerCase() === 'hold').length;
   const closedCount = tickets.filter(t => t.status && (t.status.trim().toLowerCase() === 'closed' || t.status.trim().toLowerCase() === 'close')).length;
   
-  // Today's tickets (Local date matches local server format)
-  const todayStr = new Date().toISOString().split('T')[0];
-  const todayCount = tickets.filter(t => t.date === todayStr).length;
+  // Today's tickets (Local calendar date across all supported formats)
+  const todayCount = tickets.filter(t => isTicketDateToday(t.date)).length;
 
   // Engineer wise tickets distribution
   const engineerWiseCounts = engineers.map(eng => {
@@ -367,7 +373,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handlePrintRdReport = () => {
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      alert('Popup blocked. Please allow popups to print report.');
+      showToast?.('Popup blocked. Please allow popups to print report.', 'error');
       return;
     }
 
@@ -578,7 +584,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      alert('Popup blocked. Please allow popups to print/export active calls.');
+      showToast?.('Popup blocked. Please allow popups to print/export active calls.', 'error');
       return;
     }
 
@@ -754,14 +760,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   const handlePrintDelayCloseCalls = () => {
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) {
-      alert('Popup blocked. Please allow popups to print/export delay close and delay hold calls.');
+    if (delayedTickets.length === 0) {
+      showToast?.('No delay close or delay hold tickets found to print.', 'info');
       return;
     }
 
-    if (delayedTickets.length === 0) {
-      alert('No delay close or delay hold tickets found to print.');
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      showToast?.('Popup blocked. Please allow popups to print/export delay close and delay hold calls.', 'error');
       return;
     }
 
@@ -997,12 +1003,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           >
             <div className="flex justify-between items-center mb-3">
               <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">{stat.title}</span>
-              <div className="p-1.5 rounded-lg bg-white dark:bg-slate-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] border border-slate-100 dark:border-slate-700/60 group-hover:bg-slate-50 dark:group-hover:bg-slate-750 transition-colors shrink-0">
+              <div className="p-1.5 rounded-lg bg-white dark:bg-slate-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] border border-slate-100 dark:border-slate-700/60 group-hover:bg-slate-50 dark:group-hover:bg-slate-700/70 transition-colors shrink-0">
                 {stat.icon}
               </div>
             </div>
             <div>
-              <h3 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">{stat.value}</h3>
+              <h3 className="text-2xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-slate-100">{stat.value}</h3>
               <p className="text-[10px] font-medium text-slate-400 dark:text-slate-500 mt-0.5 truncate">
                 {stat.sub}
               </p>
@@ -1195,7 +1201,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               onClick={() => {
                 const printWindow = window.open('', '_blank');
                 if (!printWindow) {
-                  alert('Popup blocked. Please allow popups to print the quarter-wise delay report.');
+                  showToast?.('Popup blocked. Please allow popups to print the quarter-wise delay report.', 'error');
                   return;
                 }
                 const currentYr = new Date().getFullYear().toString();
@@ -1430,7 +1436,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       className={`cursor-pointer transition-colors ${
                         isSelected
                           ? 'bg-blue-50/80 dark:bg-blue-950/40 font-semibold ring-1 ring-blue-400 dark:ring-blue-600'
-                          : 'hover:bg-slate-50 dark:hover:bg-slate-850'
+                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
                       }`}
                     >
                       <td className="border border-slate-200 dark:border-slate-800 px-3 py-2.5 font-bold text-slate-900 dark:text-slate-100">
@@ -1482,7 +1488,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   className={`cursor-pointer transition-colors ${
                     expandedRdMetric === 'pendingStart'
                       ? 'bg-blue-50/90 dark:bg-blue-950/40 font-semibold'
-                      : 'hover:bg-slate-50 dark:hover:bg-slate-850'
+                      : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
                   }`}
                 >
                   <td className="px-4 py-2.5 text-center text-slate-400">1</td>
@@ -1508,7 +1514,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   className={`cursor-pointer transition-colors ${
                     expandedRdMetric === 'newReceived'
                       ? 'bg-blue-50/90 dark:bg-blue-950/40 font-semibold'
-                      : 'hover:bg-slate-50 dark:hover:bg-slate-850'
+                      : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
                   }`}
                 >
                   <td className="px-4 py-2.5 text-center text-slate-400">2</td>
@@ -1529,7 +1535,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </tr>
 
                 {/* 3. Total Resolved */}
-                <tr className="hover:bg-slate-50 dark:hover:bg-slate-850">
+                <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/60">
                   <td className="px-4 py-2.5 text-center text-slate-400">3</td>
                   <td className="px-4 py-2.5 font-semibold">Total complaints resolved during the month</td>
                   <td className="px-4 py-2.5 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400 text-sm">
@@ -2015,7 +2021,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.03 }}
-                  className="bg-slate-50/50 dark:bg-slate-800/20 border border-slate-150 dark:border-slate-800/50 rounded-xl p-4 flex flex-col justify-between hover:border-indigo-200 dark:hover:border-indigo-900/50 transition-all group"
+                  className="bg-slate-50/50 dark:bg-slate-800/20 border border-slate-200 dark:border-slate-800/50 rounded-xl p-4 flex flex-col justify-between hover:border-indigo-200 dark:hover:border-indigo-900/50 transition-all group"
                 >
                   <div className="flex items-start gap-3">
                     <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)] border border-slate-100 dark:border-slate-700/60">
@@ -2054,7 +2060,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </div>
                     <button
                       onClick={() => handleDownloadFile(file.filename)}
-                      className="inline-flex items-center gap-1 text-xs font-bold bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-700 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-[0_1px_2px_rgba(0,0,0,0.03)] cursor-pointer transition-all hover:shadow-sm"
+                      className="inline-flex items-center gap-1 text-xs font-bold bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700/70 text-slate-700 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-[0_1px_2px_rgba(0,0,0,0.03)] cursor-pointer transition-all hover:shadow-sm"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download</span>
@@ -2073,6 +2079,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         onClose={() => setShowQuarterDelayModal(false)}
         tickets={tickets}
         onNavigateToTicket={onEditTicket}
+        showToast={showToast}
       />
     </div>
   );

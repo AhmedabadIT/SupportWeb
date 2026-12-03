@@ -40,12 +40,14 @@ interface AdminSwiggyTrackerProps {
   engineers: Engineer[];
   visits: LocationVisit[];
   onRefreshVisits?: () => void;
+  showToast?: (msg: string, type: 'success' | 'error' | 'info') => void;
 }
 
 export const AdminSwiggyTracker: React.FC<AdminSwiggyTrackerProps> = ({
   engineers,
   visits,
-  onRefreshVisits
+  onRefreshVisits,
+  showToast
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -345,7 +347,7 @@ export const AdminSwiggyTracker: React.FC<AdminSwiggyTrackerProps> = ({
   const handleExportCSV = (groupVisits?: LocationVisit[]) => {
     const listToExport = groupVisits || filteredVisits;
     if (listToExport.length === 0) {
-      alert("No visit records to export.");
+      showToast?.("No visit records to export.", "info");
       return;
     }
 
@@ -385,7 +387,7 @@ export const AdminSwiggyTracker: React.FC<AdminSwiggyTrackerProps> = ({
   const handlePrintVisitReport = () => {
     const printWindow = window.open('', '_blank', 'width=1000,height=850');
     if (!printWindow) {
-      alert("Please allow popup windows to generate and print the Official Visit Log Report.");
+      showToast?.("Please allow popup windows to generate and print the Official Visit Log Report.", "error");
       return;
     }
 
@@ -753,7 +755,7 @@ export const AdminSwiggyTracker: React.FC<AdminSwiggyTrackerProps> = ({
 
   const handleLocateSupervisor = () => {
     if (typeof window === 'undefined' || !navigator.geolocation) {
-      alert("Geolocation is not supported by your browser");
+      showToast?.("Geolocation is not supported by your browser.", "error");
       return;
     }
     setIsLocatingSupervisor(true);

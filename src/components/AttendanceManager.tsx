@@ -1203,14 +1203,14 @@ export const AttendanceManager: React.FC<AttendanceManagerProps> = ({
 
                   {/* Main Multi-Column Header Row matching Image 1 */}
                   <tr className="bg-slate-100 dark:bg-slate-800 border-b border-slate-300 dark:border-slate-700 text-[10px] font-black text-slate-900 dark:text-slate-100 uppercase tracking-tight">
-                    <th className="py-2 px-2 border-r border-slate-300 dark:border-slate-700 text-center w-10 sticky left-0 bg-slate-100 dark:bg-slate-850 z-10">S.NO.</th>
-                    <th className="py-2 px-2.5 border-r border-slate-300 dark:border-slate-700 text-center w-24 sticky left-10 bg-slate-100 dark:bg-slate-850 z-10">EMP CODE</th>
-                    <th className="py-2 px-3 border-r border-slate-300 dark:border-slate-700 w-44 sticky left-34 bg-slate-100 dark:bg-slate-850 z-10">EMPLOYEE NAME</th>
+                    <th className="py-2 px-2 border-r border-slate-300 dark:border-slate-700 text-center w-10 sticky left-0 bg-slate-100 dark:bg-slate-800 z-10">S.NO.</th>
+                    <th className="py-2 px-2.5 border-r border-slate-300 dark:border-slate-700 text-center w-24 sticky left-10 bg-slate-100 dark:bg-slate-800 z-10">EMP CODE</th>
+                    <th className="py-2 px-3 border-r border-slate-300 dark:border-slate-700 w-44 sticky left-34 bg-slate-100 dark:bg-slate-800 z-10">EMPLOYEE NAME</th>
                     <th className="py-2 px-3 border-r border-slate-300 dark:border-slate-700 w-52 text-slate-800 dark:text-slate-200">
                       NAME AS PER BANK<br/><span className="text-[8px] font-normal normal-case text-slate-500">(For Bank Transfer Purpose only)</span>
                     </th>
                     <th className="py-2 px-2.5 border-r border-slate-300 dark:border-slate-700 w-36 text-center">DESIGNATION</th>
-                    <th className="py-2 px-2.5 border-r border-slate-300 dark:border-slate-700 w-32 text-center">LOCATOION</th>
+                    <th className="py-2 px-2.5 border-r border-slate-300 dark:border-slate-700 w-32 text-center">LOCATION</th>
                     <th className="py-2 px-2.5 border-r border-slate-300 dark:border-slate-700 w-28 text-center">DATE OF JOINING</th>
                     <th className="py-2 px-2 border-r border-slate-300 dark:border-slate-700 w-24 text-center leading-tight">
                       PAID LEAVES TAKEN SINCE {prevMonthNameUpper} {prevYearShort}
@@ -1250,10 +1250,10 @@ export const AttendanceManager: React.FC<AttendanceManagerProps> = ({
                   </tr>
 
                   {/* Day names (Weekday) row */}
-                  <tr className="bg-slate-50 dark:bg-slate-850 border-b-2 border-slate-300 dark:border-slate-700 text-[9px] font-black uppercase">
-                    <th className="py-1 px-2 border-r border-slate-300 dark:border-slate-700 sticky left-0 bg-slate-50 dark:bg-slate-850 z-10"></th>
-                    <th className="py-1 px-2.5 border-r border-slate-300 dark:border-slate-700 sticky left-10 bg-slate-50 dark:bg-slate-850 z-10"></th>
-                    <th className="py-1 px-3 border-r border-slate-300 dark:border-slate-700 sticky left-34 bg-slate-50 dark:bg-slate-850 z-10"></th>
+                  <tr className="bg-slate-50 dark:bg-slate-900 border-b-2 border-slate-300 dark:border-slate-700 text-[9px] font-black uppercase">
+                    <th className="py-1 px-2 border-r border-slate-300 dark:border-slate-700 sticky left-0 bg-slate-50 dark:bg-slate-900 z-10"></th>
+                    <th className="py-1 px-2.5 border-r border-slate-300 dark:border-slate-700 sticky left-10 bg-slate-50 dark:bg-slate-900 z-10"></th>
+                    <th className="py-1 px-3 border-r border-slate-300 dark:border-slate-700 sticky left-34 bg-slate-50 dark:bg-slate-900 z-10"></th>
                     <th className="py-1 px-3 border-r border-slate-300 dark:border-slate-700"></th>
                     <th className="py-1 px-2.5 border-r border-slate-300 dark:border-slate-700"></th>
                     <th className="py-1 px-2.5 border-r border-slate-300 dark:border-slate-700"></th>
@@ -1432,7 +1432,7 @@ export const AttendanceManager: React.FC<AttendanceManagerProps> = ({
                         className={`p-3 rounded-xl border text-left text-xs font-bold cursor-pointer transition-all flex items-center justify-between ${
                           isSelected 
                             ? `${legend.badgeBg} ${legend.badgeText} ring-2 ring-indigo-500 border-transparent shadow-xs` 
-                            : 'bg-slate-50 dark:bg-slate-850 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800'
+                            : 'bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800'
                         }`}
                       >
                         <div className="flex items-center gap-2">
@@ -1597,7 +1597,7 @@ export const AttendanceManager: React.FC<AttendanceManagerProps> = ({
       ) : (
         /* Daily List Check-In View */
         <div className="space-y-6">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-150 dark:border-slate-800/60 p-5 shadow-[0_4px_20px_rgba(0,0,0,0.015)] space-y-4">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800/60 p-5 shadow-[0_4px_20px_rgba(0,0,0,0.015)] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <h3 className="text-sm font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
@@ -1648,7 +1648,7 @@ export const AttendanceManager: React.FC<AttendanceManagerProps> = ({
                         ? 'bg-indigo-600 text-white border-indigo-600 shadow-md scale-102 ring-2 ring-indigo-500/20'
                         : isSunday
                         ? 'bg-[#ffc000]/20 hover:bg-[#ffc000]/30 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-800'
-                        : 'bg-slate-50/50 dark:bg-slate-900/50 hover:bg-slate-100/60 dark:hover:bg-slate-800/50 text-slate-700 dark:text-slate-300 border-slate-150 dark:border-slate-800/80'
+                        : 'bg-slate-50/50 dark:bg-slate-900/50 hover:bg-slate-100/60 dark:hover:bg-slate-800/50 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800/80'
                     }`}
                   >
                     <span className={`text-[9px] uppercase font-bold tracking-wider ${
@@ -1755,7 +1755,7 @@ export const AttendanceManager: React.FC<AttendanceManagerProps> = ({
                     </div>
 
                     {/* Button Group segment with all status codes from Image 2 */}
-                    <div className="grid grid-cols-7 gap-1 bg-slate-50 dark:bg-slate-950 p-1.5 rounded-xl border border-slate-150 dark:border-slate-850">
+                    <div className="grid grid-cols-7 gap-1 bg-slate-50 dark:bg-slate-950 p-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
                       {ATTENDANCE_LEGEND.map(legend => {
                         const isSelected = currentStatus === legend.code;
                         return (

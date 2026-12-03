@@ -1370,7 +1370,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                 paginatedEngineerTickets.map(t => (
                   <div 
                     key={t.id} 
-                    className="border border-slate-100 dark:border-slate-850 hover:border-indigo-100 dark:hover:border-indigo-900/60 rounded-xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 transition-all bg-white dark:bg-slate-900"
+                    className="border border-slate-100 dark:border-slate-800 hover:border-indigo-100 dark:hover:border-indigo-900/60 rounded-xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 transition-all bg-white dark:bg-slate-900"
                   >
                     <div className="space-y-1.5 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -1444,7 +1444,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
 
                       <button
                         onClick={() => startUpdate(t)}
-                        className="px-4 py-2 bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-slate-700 dark:text-slate-300 hover:text-indigo-700 dark:hover:text-indigo-400 border border-slate-250 dark:border-slate-700 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                        className="px-4 py-2 bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-slate-700 dark:text-slate-300 hover:text-indigo-700 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
                       >
                         Update Status
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -1698,6 +1698,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                 onRouteCalculated={(km, miles) => {
                   setOsrmRouteDistance({ km, miles });
                 }}
+                onNotify={showToast}
               />
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1730,7 +1731,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                     value={startLocName}
                     onChange={(e) => setStartLocName(e.target.value)}
                     placeholder="E.g., Ahmedabad HQ, Home Base, Current Location..."
-                    className="w-full text-xs font-bold p-2.5 border border-slate-250 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                    className="w-full text-xs font-bold p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                   />
 
                   {/* Quick HQ Presets */}
@@ -1815,7 +1816,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                     value={destLocName}
                     onChange={(e) => setDestLocName(e.target.value)}
                     placeholder="Optional (E.g. General Hospital Rajkot, BO Branch, or leave blank)..."
-                    className="w-full text-xs font-bold p-2.5 border border-slate-250 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                    className="w-full text-xs font-bold p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-teal-500 focus:outline-none"
                   />
 
                   {/* Pick from assigned tickets */}
@@ -1908,7 +1909,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                   value={visitNotes}
                   onChange={(e) => setVisitNotes(e.target.value)}
                   placeholder="E.g., Delivered RAM upgrade, completed router configuration on-site..."
-                  className="w-full text-xs p-2.5 border border-slate-250 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                  className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                 />
               </div>
 
@@ -2125,7 +2126,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                                   setStopVisitNotes(`Service visit for ${t.ticket_id}: ${t.problem}`);
                                 }
                               }}
-                              className="px-2.5 py-1 bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-300 rounded-lg text-[11px] font-semibold border border-slate-250 dark:border-slate-700 transition-all cursor-pointer truncate max-w-xs"
+                              className="px-2.5 py-1 bg-slate-100 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-300 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-slate-700 transition-all cursor-pointer truncate max-w-xs"
                             >
                               📍 {t.location} ({t.ticket_id})
                             </button>
@@ -2136,7 +2137,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                   </div>
 
                   {/* Summary Stats Grid */}
-                  <div className="grid grid-cols-3 gap-2 bg-slate-100/70 dark:bg-slate-950/80 p-3 rounded-2xl border border-slate-250 dark:border-slate-800 text-center">
+                  <div className="grid grid-cols-3 gap-2 bg-slate-100/70 dark:bg-slate-950/80 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 text-center">
                     <div>
                       <span className="text-[10px] text-slate-400 font-bold uppercase block">Traveled</span>
                       <span className="text-lg font-black text-amber-500">
@@ -2669,7 +2670,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                   <select
                     value={status}
                     onChange={(e) => handleStatusChange(e.target.value as any)}
-                    className="w-full text-xs p-2.5 border border-slate-250 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-950 text-slate-850 dark:text-slate-200 font-semibold focus:ring-1 focus:ring-indigo-500 focus:outline-none cursor-pointer"
+                    className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-semibold focus:ring-1 focus:ring-indigo-500 focus:outline-none cursor-pointer"
                   >
                     <option value="Open">Open (In Progress)</option>
                     <option value="Hold">Hold (Pending Spares/Access)</option>
@@ -2687,7 +2688,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                       type="date"
                       value={firstVisitDate}
                       onChange={(e) => setFirstVisitDate(e.target.value)}
-                      className="w-full p-2 border border-slate-250 dark:border-slate-800 rounded-lg text-xs bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                      className="w-full p-2 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                     />
                   </div>
                   <div className="space-y-1">
@@ -2698,7 +2699,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                       type="date"
                       value={holdDate}
                       onChange={(e) => setHoldDate(e.target.value)}
-                      className="w-full p-2 border border-slate-250 dark:border-slate-800 rounded-lg text-xs bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                      className="w-full p-2 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                     />
                   </div>
                   <div className="space-y-1">
@@ -2709,7 +2710,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                       type="date"
                       value={closeDate}
                       onChange={(e) => setCloseDate(e.target.value)}
-                      className="w-full p-2 border border-slate-250 dark:border-slate-800 rounded-lg text-xs bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                      className="w-full p-2 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -2738,7 +2739,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                     value={actionTaken}
                     onChange={(e) => setActionTaken(e.target.value)}
                     placeholder="E.g., Cleansed printhead, refitted feed rollers"
-                    className="w-full p-2.5 border border-slate-250 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                    className="w-full p-2.5 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                   />
                 </div>
 
@@ -2752,7 +2753,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                     value={remarks}
                     onChange={(e) => setRemarks(e.target.value)}
                     placeholder="E.g., Print quality restored to 100%. Tested OK."
-                    className="w-full p-2.5 border border-slate-250 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                    className="w-full p-2.5 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                   />
                 </div>
 
@@ -2761,7 +2762,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setUpdatingTicket(null)}
-                    className="px-4 py-2 border border-slate-250 dark:border-slate-800 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer"
+                    className="px-4 py-2 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer"
                   >
                     Discard Changes
                   </button>
@@ -2853,7 +2854,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                         value={loginIdentifier}
                         onChange={(e) => setLoginIdentifier(e.target.value)}
                         placeholder="E.g., 9898531231 or Mahebub Mir"
-                        className="w-full pl-9 pr-3 py-2.5 border border-slate-250 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                        className="w-full pl-9 pr-3 py-2.5 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                       />
                     </div>
                   </div>
@@ -2869,7 +2870,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
                         placeholder="Enter password..."
-                        className="w-full pl-9 pr-3 py-2.5 border border-slate-250 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                        className="w-full pl-9 pr-3 py-2.5 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                       />
                     </div>
                     <p className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium pt-1">
@@ -2900,7 +2901,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                       value={signupName}
                       onChange={(e) => setSignupName(e.target.value)}
                       placeholder="E.g., Rahul Verma"
-                      className="w-full p-2.5 border border-slate-250 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                      className="w-full p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-teal-500 focus:outline-none"
                     />
                   </div>
 
@@ -2914,7 +2915,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                         value={signupMobile}
                         onChange={(e) => setSignupMobile(e.target.value)}
                         placeholder="10-digit mobile"
-                        className="w-full p-2.5 border border-slate-250 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                        className="w-full p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-teal-500 focus:outline-none"
                       />
                     </div>
                     <div className="space-y-1">
@@ -2926,7 +2927,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                         value={signupEmail}
                         onChange={(e) => setSignupEmail(e.target.value)}
                         placeholder="email@example.com"
-                        className="w-full p-2.5 border border-slate-250 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                        className="w-full p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-teal-500 focus:outline-none"
                       />
                     </div>
                   </div>
@@ -2940,7 +2941,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                       value={signupPassword}
                       onChange={(e) => setSignupPassword(e.target.value)}
                       placeholder="Default: eng123"
-                      className="w-full p-2.5 border border-slate-250 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                      className="w-full p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-teal-500 focus:outline-none"
                     />
                   </div>
 
@@ -2951,7 +2952,7 @@ export const EngineerDashboardView: React.FC<EngineerDashboardViewProps> = ({
                     <select
                       value={signupLocation}
                       onChange={(e) => setSignupLocation(e.target.value)}
-                      className="w-full p-2.5 border border-slate-250 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-teal-500 focus:outline-none cursor-pointer"
+                      className="w-full p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:ring-1 focus:ring-teal-500 focus:outline-none cursor-pointer"
                     >
                       <option value="Ro-Ahmedabad">Ro-Ahmedabad</option>
                       <option value="Surat">Surat</option>

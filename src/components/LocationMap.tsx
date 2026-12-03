@@ -31,6 +31,7 @@ interface LocationMapProps {
   onGetGpsStart?: () => void;
   onGetGpsDest?: () => void;
   onRouteCalculated?: (distanceKm: number, distanceMiles: number, routeName?: string) => void;
+  onNotify?: (msg: string, type: 'success' | 'error' | 'info') => void;
 }
 
 export const LocationMap: React.FC<LocationMapProps> = ({
@@ -44,7 +45,8 @@ export const LocationMap: React.FC<LocationMapProps> = ({
   onSelectDestCoords,
   onGetGpsStart,
   onGetGpsDest,
-  onRouteCalculated
+  onRouteCalculated,
+  onNotify
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -349,7 +351,7 @@ export const LocationMap: React.FC<LocationMapProps> = ({
       setLivePosition(null);
     } else {
       if (!navigator.geolocation) {
-        alert("Geolocation is not supported by your browser");
+        onNotify?.("Geolocation is not supported by your browser.", "error");
         return;
       }
       setIsLiveGpsTracking(true);

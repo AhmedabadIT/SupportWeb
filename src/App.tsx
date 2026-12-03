@@ -15,6 +15,8 @@ import { EngineerDashboardView } from './components/EngineerDashboardView';
 import { AttendanceManager } from './components/AttendanceManager';
 import { AdminSwiggyTracker } from './components/AdminSwiggyTracker';
 import { GurmystLogo, GurmystLogoHorizontal } from './components/GurmystLogo';
+import { WhatsNewModal } from './components/WhatsNewModal';
+import { CURRENT_APP_VERSION, LAST_SEEN_VERSION_KEY } from './utils/releaseNotes';
 import { INITIAL_ENGINEERS, INITIAL_TICKETS, INITIAL_VISITS } from './utils/initialData';
 import { 
   Users, 
@@ -35,7 +37,8 @@ import {
   Briefcase,
   Calendar,
   Navigation,
-  MapPin
+  MapPin,
+  Tag
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -77,6 +80,26 @@ export default function App() {
   // Navigation KPI filter pass-through states
   const [initialStatusFilter, setInitialStatusFilter] = useState<string>('all');
   const [initialDateFilter, setInitialDateFilter] = useState<'all' | 'today' | 'week' | 'month'>('all');
+
+  // What's New / Patch Release Modal State
+  const [showWhatsNewModal, setShowWhatsNewModal] = useState(false);
+  const [lastSeenVersion, setLastSeenVersion] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(LAST_SEEN_VERSION_KEY);
+    } catch {
+      return null;
+    }
+  });
+  const hasUnreadPatch = lastSeenVersion !== CURRENT_APP_VERSION;
+
+  const handleMarkVersionSeen = (version: string) => {
+    setLastSeenVersion(version);
+    try {
+      localStorage.setItem(LAST_SEEN_VERSION_KEY, version);
+    } catch {
+      // ignore storage quota errors
+    }
+  };
 
   const toggleSidebar = () => {
     if (window.innerWidth < 768) {
@@ -886,12 +909,49 @@ export default function App() {
             {!sidebarCollapsed && (
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5 animate-fade-in">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-3">Need Support?</span>
-                <div className="p-2.5 bg-indigo-50/40 border border-indigo-50/50 dark:bg-slate-800/40 dark:border-slate-800 rounded-xl text-[10px] text-slate-500 dark:text-slate-400">
+                <div className="p-2.5 bg-indigo-50/40 border border-indigo-100/70 dark:bg-slate-800/40 dark:border-slate-800 rounded-xl text-[10px] text-slate-500 dark:text-slate-400">
                   <span className="font-bold block text-indigo-600 dark:text-indigo-400 mb-0.5">Helpdesk Quick Keys</span>
-                  <p className="leading-relaxed">Press Parse to automatically run WhatsApp text through the Gemini language model modelTurn engine.</p>
+                  <p className="leading-relaxed">Paste a WhatsApp complaint and click Parse to extract ticket details automatically.</p>
                 </div>
               </div>
             )}
+
+            {/* Version Badge & What's New Trigger */}
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowWhatsNewModal(true);
+                  setSidebarOpen(false);
+                }}
+                className={`w-full flex items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors cursor-pointer ${
+                  sidebarCollapsed ? 'justify-center p-2' : 'justify-between px-3 py-2'
+                }`}
+                title={`Version ${CURRENT_APP_VERSION} — View What's New & Patch Notes`}
+                aria-label={`Version ${CURRENT_APP_VERSION} release notes`}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <Tag className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                  {!sidebarCollapsed && (
+                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap truncate">
+                      What&apos;s New
+                    </span>
+                  )}
+                </div>
+                {!sidebarCollapsed && (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {hasUnreadPatch && (
+                      <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                        New
+                      </span>
+                    )}
+                    <span className="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                      v{CURRENT_APP_VERSION}
+                    </span>
+                  </div>
+                )}
+              </button>
+            </div>
  
             {/* Gurmyst Brand Circular Logo */}
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center">
@@ -939,6 +999,7 @@ export default function App() {
                           setInitialDateFilter(date);
                           setActiveAdminTab('TicketsList');
                         }}
+                        showToast={showToast}
                       />
                     )}
                     {activeAdminTab === 'CreateTicket' && (
@@ -979,6 +1040,7 @@ export default function App() {
                         engineers={systemEngineers}
                         visits={visits}
                         onRefreshVisits={fetchData}
+                        showToast={showToast}
                       />
                     )}
                     {activeAdminTab === 'Attendance' && (
@@ -1093,6 +1155,14 @@ export default function App() {
           </div>
         )}
       </nav>
+
+      {/* What's New & Patch History Modal */}
+      <WhatsNewModal
+        isOpen={showWhatsNewModal}
+        onClose={() => setShowWhatsNewModal(false)}
+        lastSeenVersion={lastSeenVersion}
+        onMarkSeen={handleMarkVersionSeen}
+      />
     </div>
   );
 }

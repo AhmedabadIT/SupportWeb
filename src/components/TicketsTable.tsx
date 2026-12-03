@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Ticket, Engineer } from '../types';
 import * as XLSX from 'xlsx';
-import { calculateDaysBetweenVisitAndClose, isTicketDelayClose, isTicketDelayHold, isTicketDelayed, formatToFullCustomDate } from '../utils/dateUtils';
+import { calculateDaysBetweenVisitAndClose, isTicketDelayClose, isTicketDelayHold, isTicketDelayed, formatToFullCustomDate, parseDateString, isTicketDateToday, isTicketWithinLastDays } from '../utils/dateUtils';
 import { normalizeModelString } from '../utils/modelNormalization';
 import { INITIAL_ENGINEERS } from '../utils/initialData';
 import { 
@@ -76,15 +76,11 @@ const getTicketYearAndMonth = (t: Ticket): { year: string; monthIndex: number } 
     }
   }
 
-  // Second, check t.date fallback (standard format: YYYY-MM-DD)
+  // Second, check t.date fallback across any supported date format
   if (t.date) {
-    const parts = t.date.split('-');
-    if (parts.length >= 2) {
-      const year = parts[0];
-      const monthIndex = parseInt(parts[1], 10) - 1; // 0-indexed month index
-      if (year.length === 4 && monthIndex >= 0 && monthIndex <= 11) {
-        return { year, monthIndex };
-      }
+    const d = parseDateString(t.date);
+    if (d) {
+      return { year: d.getFullYear().toString(), monthIndex: d.getMonth() };
     }
   }
 
@@ -115,10 +111,10 @@ export const compareTicketsAscending = (a: Ticket, b: Ticket): number => {
   const dateA = a.date ? a.date.trim() : '';
   const dateB = b.date ? b.date.trim() : '';
   if (dateA && dateB && dateA !== dateB) {
-    const timeA = new Date(dateA).getTime();
-    const timeB = new Date(dateB).getTime();
-    if (!isNaN(timeA) && !isNaN(timeB) && timeA !== timeB) {
-      return timeA - timeB;
+    const parsedA = parseDateString(dateA);
+    const parsedB = parseDateString(dateB);
+    if (parsedA && parsedB && parsedA.getTime() !== parsedB.getTime()) {
+      return parsedA.getTime() - parsedB.getTime();
     }
   }
 
@@ -379,25 +375,22 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
     // 2. Date Filter (Quick Filters)
     if (dateFilter !== 'all') {
       const now = new Date();
-      const todayStr = now.toISOString().split('T')[0];
-      
+
       result = result.filter(t => {
         if (dateFilter === 'today') {
-          return t.date === todayStr;
+          return isTicketDateToday(t.date);
         } else if (dateFilter === 'week') {
-          // Check if ticket date is within last 7 days
-          const ticketDate = new Date(t.date);
-          const diffTime = Math.abs(now.getTime() - ticketDate.getTime());
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-          return diffDays <= 7;
+          return isTicketWithinLastDays(t.date, 7);
         } else if (dateFilter === 'month') {
-          // Check if ticket is in same month and year
-          const parsed = getTicketYearAndMonth(t);
-          if (parsed) {
-            return parsed.monthIndex === now.getMonth() && parseInt(parsed.year, 10) === now.getFullYear();
+          const parsedDate = parseDateString(t.date);
+          if (parsedDate) {
+            return parsedDate.getMonth() === now.getMonth() && parsedDate.getFullYear() === now.getFullYear();
           }
-          const ticketDate = new Date(t.date);
-          return ticketDate.getMonth() === now.getMonth() && ticketDate.getFullYear() === now.getFullYear();
+          const parsedYm = getTicketYearAndMonth(t);
+          if (parsedYm) {
+            return parsedYm.monthIndex === now.getMonth() && parseInt(parsedYm.year, 10) === now.getFullYear();
+          }
+          return false;
         }
         return true;
       });
@@ -3434,6 +3427,7 @@ export const TicketsTable: React.FC<TicketsTableProps> = ({
         onClose={() => setShowQuarterDelayModal(false)}
         tickets={tickets}
         onNavigateToTicket={onEditTicket}
+        showToast={showToast}
       />
     </div>
   );

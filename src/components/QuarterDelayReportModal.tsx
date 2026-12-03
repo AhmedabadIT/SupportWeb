@@ -30,6 +30,7 @@ interface QuarterDelayReportModalProps {
   tickets: Ticket[];
   systemMode?: string;
   onNavigateToTicket?: (ticket: Ticket) => void;
+  showToast?: (msg: string, type: 'success' | 'error' | 'info') => void;
 }
 
 export const QuarterDelayReportModal: React.FC<QuarterDelayReportModalProps> = ({
@@ -37,7 +38,8 @@ export const QuarterDelayReportModal: React.FC<QuarterDelayReportModalProps> = (
   onClose,
   tickets,
   systemMode = 'Gujarat',
-  onNavigateToTicket
+  onNavigateToTicket,
+  showToast
 }) => {
   // 1. Year list extraction
   const uniqueYears = useMemo(() => {
@@ -104,7 +106,7 @@ export const QuarterDelayReportModal: React.FC<QuarterDelayReportModalProps> = (
   const handlePrint = () => {
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      alert('Popup blocked. Please allow popups to open the printable quarter-wise delay report.');
+      showToast?.('Popup blocked. Please allow popups to open the printable quarter-wise delay report.', 'error');
       return;
     }
 
@@ -175,7 +177,7 @@ export const QuarterDelayReportModal: React.FC<QuarterDelayReportModalProps> = (
         setCopiedToast(true);
         setTimeout(() => setCopiedToast(false), 2500);
       })
-      .catch(() => alert('Failed to copy to clipboard'));
+      .catch(() => showToast?.('Failed to copy to clipboard.', 'error'));
   };
 
   if (!isOpen) return null;
